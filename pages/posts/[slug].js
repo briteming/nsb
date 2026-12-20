@@ -88,6 +88,10 @@ const CodeBlock = ({ language, value }) => {
 };
 
 const MarkdownImage = ({ alt, src }) => {
+  if (/^https:\/\//i.test(src)) {
+    return <img alt={alt || ""} src={src} loading="lazy" decoding="async" className="w-full" />;
+  }
+
   return (
     <Image
       alt={alt}
