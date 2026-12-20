@@ -43,17 +43,33 @@ export function getSortedPosts() {
       const slug = filename.replace(".md", "");
 
       return {
+        publishedAt: new Date(data.date).getTime(),
         slug,
         frontmatter,
         excerpt,
         content,
       };
     })
-    .sort(
-      (a, b) => new Date(b.frontmatter.date) - new Date(a.frontmatter.date)
-    );
+    .sort((a, b) => b.publishedAt - a.publishedAt)
+    .map(({ publishedAt, ...post }) => post);
 
   return posts;
+}
+
+const POSTS_PER_PAGE = 5;
+
+export function getPostsPageCount(postCount) {
+  return Math.max(1, Math.ceil(postCount / POSTS_PER_PAGE));
+}
+
+export function getPostsPage(page, posts = getSortedPosts()) {
+  const start = (page - 1) * POSTS_PER_PAGE;
+
+  return {
+    posts: posts.slice(start, start + POSTS_PER_PAGE).map(({ slug, frontmatter }) => ({ slug, frontmatter })),
+    page,
+    pageCount: getPostsPageCount(posts.length),
+  };
 }
 
 export function getPostsSlugs() {
